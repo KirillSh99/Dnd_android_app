@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/beg"
+    tools:context=".Start_activity">
+
+
+    <TextView
+        android:id="@+id/textView4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="44dp"
+        android:layout_marginTop="68dp"
+        android:gravity="center"
+        android:text="Добро пожаловать\nВыберите свою роль"
+        android:textColor="@color/elem"
+        android:textSize="30dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/player"
+        android:layout_width="155dp"
+        android:layout_height="66dp"
+        android:layout_marginStart="116dp"
+        android:layout_marginTop="320dp"
+        android:backgroundTint="@color/back_elem"
+        android:text="Игрок"
+        android:textColor="@color/purple"
+        android:textSize="17dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/GM"
+        android:layout_width="155dp"
+        android:layout_height="66dp"
+        android:layout_marginStart="116dp"
+        android:layout_marginTop="220dp"
+        android:backgroundTint="@color/back_elem"
+        android:text="Гейм-мастер"
+        android:textColor="@color/purple"
+        android:textSize="17dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/myImageView"
+        android:layout_width="342dp"
+        android:layout_height="249dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="80dp"
+        android:contentDescription="Описание изображения"
+        android:src="@drawable/dnd_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/player" />
+</androidx.constraintlayout.widget.ConstraintLayout>

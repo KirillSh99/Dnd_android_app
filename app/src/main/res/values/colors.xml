@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="purple">#CE10E0</color>
+    <color name="light_purple">#B052BA</color>
+    <color name="beg">#E7F6EA94</color>
+    <color name="back_elem">#F6C635</color>
+    <color name="elem">#E08301</color>
+    <color name="spechial_elem">#F6AE59</color>
+
+</resources>

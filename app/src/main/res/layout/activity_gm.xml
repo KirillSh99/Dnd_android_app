@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:background="@color/beg"
+    tools:context=".GM_Activity"
+    >
+
+
+
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/textView6"
+        android:layout_width="410dp"
+        android:layout_height="70dp"
+        android:background="@color/spechial_elem"
+        android:text=""
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:background="@color/spechial_elem"
+            android:padding="0dp">
+            <Button
+                android:id="@+id/mobs_create"
+                android:layout_width="205dp"
+                android:clickable="false"
+                android:layout_height="66dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="@color/spechial_elem"
+                android:text="Создание"
+                android:textColor="@color/purple"
+                android:textSize="17dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:radius="0dp" />
+            <Button
+                android:id="@+id/mobs_see"
+                android:layout_width="200dp"
+                android:layout_height="66dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="@color/back_elem"
+                android:text="Просмотр"
+                android:textColor="@color/purple"
+                android:textSize="17dp"
+                app:layout_constraintStart_toEndOf="@+id/mobs_create"
+                app:layout_constraintTop_toTopOf="parent" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/block_see"
+        android:layout_width="409dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/textView6"
+        app:layout_constraintLeft_toLeftOf="parent"
+        tools:layout_editor_absoluteX="1dp"
+
+
+        android:layout_marginTop="10dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/beg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <Spinner
+                android:id="@+id/mobs_spin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/border"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <EditText
+                android:id="@+id/Hp_mob_see"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/border"
+                android:layout_marginTop="20dp"
+                android:layout_marginLeft="10dp"
+                android:textSize="15dp"
+                android:textColor="@color/purple"
+                android:text="0"
+                app:layout_constraintStart_toEndOf="@+id/Hp_mob_lable"
+                app:layout_constraintTop_toBottomOf="@+id/mobs_spin" />
+
+            <TextView
+                android:id="@+id/Hp_mob_lable"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Нр:"
+                android:textColor="@color/purple"
+                android:layout_marginTop="20dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/mobs_spin" />
+            <EditText
+                android:id="@+id/KD_mob_see"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/border"
+                android:layout_marginTop="20dp"
+                android:textColor="@color/purple"
+                android:layout_marginLeft="10dp"
+                android:textSize="15dp"
+                android:text="0"
+                app:layout_constraintStart_toEndOf="@+id/KD_mob_lable"
+                app:layout_constraintTop_toBottomOf="@+id/Hp_mob_see" />
+
+            <TextView
+                android:id="@+id/KD_mob_lable"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="КД:"
+                android:textColor="@color/purple"
+                android:layout_marginTop="20dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/Hp_mob_lable" />
+
+            <TextView
+                android:id="@+id/Ability_mob_lable"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Способности:"
+                android:textColor="@color/purple"
+                android:layout_marginTop="20dp"
+
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/KD_mob_lable" />
+
+            <EditText
+                android:id="@+id/Ability_mob_see"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/border"
+                android:text="Ничего"
+                android:textColor="@color/purple"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/Ability_mob_lable" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/block_create"
+        android:layout_width="409dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/textView6"
+        app:layout_constraintLeft_toLeftOf="parent"
+        tools:layout_editor_absoluteX="1dp"
+        android:visibility="gone"
+
+        android:layout_marginTop="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/beg"
+            android:padding="16dp">
+
+
+            <TextView
+                android:id="@+id/textView_create"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/border"
+                android:text="TextView" />
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

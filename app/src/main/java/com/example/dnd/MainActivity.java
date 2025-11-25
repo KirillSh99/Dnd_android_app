@@ -1,0 +1,274 @@
+package com.example.dnd;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Toast;
+import android.widget.TextView;
+import android.view.View;
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.dnd.API_Client.API_Client;
+
+import org.json.JSONObject;
+
+import java.io.IOException;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.Response;
+
+
+public class MainActivity extends AppCompatActivity  {
+    private String Newname, Newrace, Newtype, NewArchtype, Newcharnick;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+
+            fillRace();
+            fillType();
+
+            Intent intent = getIntent();
+            String receivedString = intent.getStringExtra("name");
+            if(receivedString!=null){
+                Newname = receivedString;
+                replace();
+
+            }
+            return insets;
+
+        });
+
+        Button back = findViewById(R.id.show);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                API_Client.getTest(new Callback() {
+                    @Override
+                    public void onFailure(Call call, IOException e) {
+                        runOnUiThread(() -> {
+//                            Toast.makeText(MainActivity.this, "Нет связи с сервером", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+
+                    @Override
+                    public void onResponse(Call call, Response response) throws IOException {
+
+                        Log.d("MainActivity", "Ответ получен, успешный: " + response.isSuccessful());
+                        runOnUiThread(() -> {
+                            if (response.isSuccessful()) {
+                                try {
+                                    String responseBody = response.body().string();
+                                    EditText nameEditText = findViewById(R.id.name);
+                                    nameEditText.setText(responseBody);
+                                    Log.d("EEE", responseBody);
+                                    Toast.makeText(MainActivity.this, "Ответ: " + responseBody, Toast.LENGTH_SHORT).show();
+                                }
+                                catch (IOException e){}
+                            } else {
+                                Log.w("MainActivity", "Сервер ответил ошибкой: " + response.code() + " - " + response.message());
+                                Toast.makeText(MainActivity.this, "1 " + response.message(), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
+
+        Button add = findViewById(R.id.out);
+      
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                EditText nameEditText = findViewById(R.id.name);
+                Newname = nameEditText.getText().toString();
+
+                Spinner r = findViewById(R.id.race);
+                Object selectedRace = r.getSelectedItem();
+                Newrace = (selectedRace != null) ? selectedRace.toString() : "";
+
+                Spinner t = findViewById(R.id.type);
+                Object selectedType = t.getSelectedItem();
+                Newtype = (selectedType != null) ? selectedType.toString() : "";
+
+                Spinner at = findViewById(R.id.archetype);
+                Object selectedArchtype = at.getSelectedItem();
+                NewArchtype = (selectedArchtype != null) ? selectedArchtype.toString() : "";
+
+                EditText charnickEditText = findViewById(R.id.charnick);
+                Newcharnick = charnickEditText.getText().toString();
+
+
+                if (Newname.isEmpty() || Newrace.isEmpty() || Newtype.isEmpty() || NewArchtype.isEmpty() || Newcharnick.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Пожалуйста, заполните все поля", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                JSONObject jsonObject = new JSONObject();
+                try {
+                    jsonObject.put("name", Newname);
+                    jsonObject.put("race", Newrace);
+                    jsonObject.put("type", Newtype);
+                    jsonObject.put("archetype", NewArchtype);
+                    jsonObject.put("charnick", Newcharnick);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                String jsonBody = jsonObject.toString();
+
+                API_Client.createCharacter(jsonBody, new Callback() {
+                    @Override
+                    public void onFailure(Call call, IOException e) {
+                        runOnUiThread(() -> {
+                            Toast.makeText(MainActivity.this, "Ошибка при отправке данных", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+
+                    @Override
+                    public void onResponse(Call call, Response response) throws IOException {
+                        if (response.isSuccessful()) {
+                            runOnUiThread(() -> {
+                                Toast.makeText(MainActivity.this, "Персонаж успешно создан", Toast.LENGTH_SHORT).show();
+                                Intent intent = getIntent();
+                                finish();
+                                startActivity(intent);
+                            });
+                        } else {
+                            runOnUiThread(() -> {
+                                Toast.makeText(MainActivity.this, "Ошибка сервера: " + response.message(), Toast.LENGTH_SHORT).show();
+                            });
+                        }
+                    }
+                });
+
+            }
+
+        });
+
+//        TextView text = findViewById(R.id.mainText);
+//        back.setOnClickListener(v -> text.setText(String.valueOf(Alert())));
+
+    }
+
+
+
+    private String Alert(){
+        String fileContent = File_read.readTextFile(this, "types/barbarian");
+        return fileContent;
+    }
+
+    private void replace(){
+        DataBase db = DataBase.getInstance(MainActivity.this);
+        DAO dao = db.Dao();
+
+        EditText  NN = findViewById(R.id.name);
+        NN.setText(Newname);
+
+        new Thread(() -> {
+            Characters ch = dao.getone(Newname);
+            Newrace=ch.race;
+            Newtype=ch.type;
+            NewArchtype=ch.archetype;
+            Newcharnick=ch.charnick;
+
+        }).start();
+
+        EditText  charn = findViewById(R.id.charnick);
+        charn.setText(Newcharnick);
+
+    }
+    private void fillRace(){
+        String fileRace = File_read.readTextFile(this, "races");
+        String[] Race=fileRace.split(";");
+        Spinner spinner = findViewById(R.id.race);
+        int currentPosition = spinner.getSelectedItemPosition();
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(
+                this,
+                R.layout.custom_spinner,
+                R.id.text1,
+                Race
+        );
+        adapter.setDropDownViewResource(R.layout.custom_spinner);
+        spinner.setAdapter(adapter);
+        if (currentPosition >= 0 && currentPosition < Race.length) {
+            spinner.setSelection(currentPosition);
+        }
+    }
+    private void fillType() {
+        String fileRace = File_read.readTextFile(this, "type_list");
+        String[] Race = fileRace.split(";");
+        Spinner spinner = findViewById(R.id.type);
+        int currentPosition = spinner.getSelectedItemPosition();
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                this,
+                R.layout.custom_spinner,
+                R.id.text1,
+                Race
+        );
+        adapter.setDropDownViewResource(R.layout.custom_spinner);
+        spinner.setAdapter(adapter);
+
+        if (currentPosition >= 0 && currentPosition < Race.length) {
+            spinner.setSelection(currentPosition);
+        }
+
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedItem = parent.getItemAtPosition(position).toString();
+                if (!selectedItem.equals("Выбор класса:")) {
+                    fillArchType(selectedItem);
+                }
+                else {
+                    Spinner spinner = findViewById(R.id.archetype);
+                    spinner.setVisibility(View.GONE);
+                    TextView charn = findViewById(R.id.charn);
+                    charn.setVisibility(View.GONE);
+                }
+
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
+            }
+        });
+    }
+    private void fillArchType(String type){
+        String filearchetype = File_read.findArchetype(this, "types/"+type);
+        if(filearchetype!=null){
+            String[] Race = filearchetype.split(", ");
+            Spinner spinner = findViewById(R.id.archetype);
+            int currentPosition = spinner.getSelectedItemPosition();
+            ArrayAdapter<String> adapter=new ArrayAdapter<String>(
+                    this,
+                    R.layout.custom_spinner,
+                    R.id.text1,
+                    Race
+            );
+            adapter.setDropDownViewResource(R.layout.custom_spinner);
+            spinner.setAdapter(adapter);
+            if (currentPosition >= 0 && currentPosition < Race.length) {
+                spinner.setSelection(currentPosition);
+            }
+            spinner.setVisibility(View.VISIBLE);
+            TextView charn = findViewById(R.id.charn);
+            charn.setVisibility(View.VISIBLE);
+        }
+    }
+}

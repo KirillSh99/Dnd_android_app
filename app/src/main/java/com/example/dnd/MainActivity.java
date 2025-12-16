@@ -92,72 +92,80 @@ public class MainActivity extends AppCompatActivity  {
 
 
         Button add = findViewById(R.id.out);
-      
+
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 EditText nameEditText = findViewById(R.id.name);
-                Newname = nameEditText.getText().toString();
-
-                Spinner r = findViewById(R.id.race);
-                Object selectedRace = r.getSelectedItem();
-                Newrace = (selectedRace != null) ? selectedRace.toString() : "";
-
-                Spinner t = findViewById(R.id.type);
-                Object selectedType = t.getSelectedItem();
-                Newtype = (selectedType != null) ? selectedType.toString() : "";
-
-                Spinner at = findViewById(R.id.archetype);
-                Object selectedArchtype = at.getSelectedItem();
-                NewArchtype = (selectedArchtype != null) ? selectedArchtype.toString() : "";
-
                 EditText charnickEditText = findViewById(R.id.charnick);
-                Newcharnick = charnickEditText.getText().toString();
+                Spinner r = findViewById(R.id.race);
+                Spinner t = findViewById(R.id.type);
+                Spinner at = findViewById(R.id.archetype);
 
+                String name = nameEditText.getText().toString();
+                String charnick = charnickEditText.getText().toString();
 
-                if (Newname.isEmpty() || Newrace.isEmpty() || Newtype.isEmpty() || NewArchtype.isEmpty() || Newcharnick.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "Пожалуйста, заполните все поля", Toast.LENGTH_SHORT).show();
+                String race = (r.getSelectedItem() != null) ? r.getSelectedItem().toString() : "";
+                String type = (t.getSelectedItem() != null) ? t.getSelectedItem().toString() : "";
+                String archetype = (at.getSelectedItem() != null) ? at.getSelectedItem().toString() : "";
+
+                if (name.isEmpty() || race.isEmpty() || type.isEmpty() || charnick.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Пожалуйста, заполните все обязательные поля", Toast.LENGTH_SHORT).show();
                     return;
                 }
+
                 JSONObject jsonObject = new JSONObject();
                 try {
-                    jsonObject.put("name", Newname);
-                    jsonObject.put("race", Newrace);
-                    jsonObject.put("type", Newtype);
-                    jsonObject.put("archetype", NewArchtype);
-                    jsonObject.put("charnick", Newcharnick);
+                    jsonObject.put("name", name);
+                    jsonObject.put("race", race);
+                    jsonObject.put("type", type);
+                    jsonObject.put("archetype", archetype);
+                    jsonObject.put("charnick", charnick);
                 } catch (Exception e) {
                     e.printStackTrace();
+                    return;
                 }
-                String jsonBody = jsonObject.toString();
 
+                String jsonBody = jsonObject.toString();
+                Log.d("API_SEND", "Отправляем данные: " + jsonBody); // Логируем для отладки
+
+                // 4. Асинхронный запрос на сервер (аналог fetch)
                 API_Client.createCharacter(jsonBody, new Callback() {
                     @Override
                     public void onFailure(Call call, IOException e) {
+                        // Ошибка сети (аналог catch (error) в JS)
                         runOnUiThread(() -> {
-                            Toast.makeText(MainActivity.this, "Ошибка при отправке данных", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "Ошибка соединения: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            Log.e("API_ERROR", e.getMessage());
                         });
                     }
 
                     @Override
                     public void onResponse(Call call, Response response) throws IOException {
+                        // Обработка ответа
                         if (response.isSuccessful()) {
+                            // Успех (аналог const data = await response.json())
+                            final String responseData = response.body().string();
                             runOnUiThread(() -> {
-                                Toast.makeText(MainActivity.this, "Персонаж успешно создан", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "Персонаж создан!", Toast.LENGTH_SHORT).show();
+                                Log.d("API_SUCCESS", "Ответ сервера: " + responseData);
+
+                                // Перезагрузка активити для сброса полей (опционально)
                                 Intent intent = getIntent();
                                 finish();
                                 startActivity(intent);
                             });
                         } else {
+                            // Ошибка сервера (например, 400 или 500)
+                            final String errorMsg = response.message();
                             runOnUiThread(() -> {
-                                Toast.makeText(MainActivity.this, "Ошибка сервера: " + response.message(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "Ошибка сервера: " + response.code(), Toast.LENGTH_SHORT).show();
+                                Log.e("API_FAIL", "Code: " + response.code() + ", Msg: " + errorMsg);
                             });
                         }
                     }
                 });
-
             }
-
         });
 
 //        TextView text = findViewById(R.id.mainText);
